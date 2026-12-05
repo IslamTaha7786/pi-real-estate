@@ -3,25 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Global Pi Realty - Hackathon Edition</title>
+  <title>Global Pi Realty - Worldwide & Maps</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; margin: 0; padding: 14px; background: #f0f2f5; color: #1c1e21; padding-bottom: 70px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; margin: 0; padding: 14px; background: #f0f2f5; color: #1c1e21; padding-bottom: 80px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
     select, input, textarea { padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-size: 14px; background: #fff; }
     .header { background: linear-gradient(135deg, #4a148c, #7b1fa2); color: #fff; padding: 18px; border-radius: 14px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(74,20,140,0.2); }
     .header h2 { margin: 0 0 6px; font-size: 20px; }
-    .header-actions { display: flex; gap: 8px; margin-top: 12px; }
-    .btn-white { background: #fff; color: #4a148c; border: none; padding: 10px 12px; border-radius: 9px; font-weight: bold; cursor: pointer; flex: 1; font-size: 13px; }
-    .btn-gold { background: #ffb300; color: #1c1e21; border: none; padding: 10px 12px; border-radius: 9px; font-weight: bold; cursor: pointer; flex: 1; font-size: 13px; }
+    .header-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn-white { background: #fff; color: #4a148c; border: none; padding: 10px 12px; border-radius: 9px; font-weight: bold; cursor: pointer; flex: 1; font-size: 13px; min-width: 110px; }
+    .btn-gold { background: #ffb300; color: #1c1e21; border: none; padding: 10px 12px; border-radius: 9px; font-weight: bold; cursor: pointer; flex: 1; font-size: 13px; min-width: 110px; }
+    .btn-teal { background: #00897b; color: #fff; border: none; padding: 10px 12px; border-radius: 9px; font-weight: bold; cursor: pointer; flex: 1; font-size: 13px; min-width: 110px; }
 
-    /* شريط الدول */
     .countries-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
     .country-chip { background: #fff; border: 1px solid #ddd; padding: 8px 14px; border-radius: 20px; white-space: nowrap; cursor: pointer; font-size: 13px; font-weight: bold; }
     .country-chip.active { background: #4a148c; color: #fff; border-color: #4a148c; }
 
-    /* بطاقة العقار */
     .card { background: #fff; border-radius: 14px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
     .card-img { width: 100%; height: 190px; object-fit: cover; background: #e0e0e0; display: block; }
     .card-body { padding: 16px; }
@@ -31,146 +30,225 @@
     .price-box { background: #fafafa; border-right: 4px solid #4a148c; padding: 10px; border-radius: 6px; margin: 10px 0; }
     .main-price { color: #4a148c; font-weight: bold; font-size: 17px; margin: 0; }
     .sub-price { color: #555; font-size: 13px; margin: 4px 0 0; }
-    .owner-lock { background: #fff8e1; border: 1px dashed #ffb300; padding: 10px; border-radius: 8px; font-size: 12.5px; color: #5d4037; margin-bottom: 12px; }
+    .owner-lock { background: #fff8e1; border: 1px dashed #ffb300; padding: 10px; border-radius: 8px; font-size: 12.5px; color: #5d4037; margin-bottom: 10px; }
+    .map-box { background: #e3f2fd; border: 1px solid #90caf9; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .map-link { background: #1565c0; color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 7px; font-weight: bold; font-size: 12.5px; }
     .btn-primary { background: #4a148c; color: #fff; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: bold; width: 100%; }
 
-    /* النوافذ المنبثقة */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; padding: 16px; }
-    .modal-content { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; }
+    .modal-content { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
-    .form-group input, .form-group select { width: 100%; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; }
     .row-2 { display: flex; gap: 8px; }
     .row-2 > div { flex: 1; }
+    .result-box { background: #f4f6f9; border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 13.5px; min-height: 60px; white-space: pre-wrap; }
 
-    /* الفوتر والخصوصية */
     .footer { text-align: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid #ddd; font-size: 13px; color: #555; }
     .footer a { color: #4a148c; font-weight: bold; text-decoration: none; margin: 0 8px; cursor: pointer; }
   </style>
 </head>
 <body>
 
-  <!-- الشريط العلوي -->
   <div class="top-bar">
-    <span style="font-weight:bold; color:#4a148c; font-size:15px;">🌍 Global Pi Realty</span>
+    <span style="font-weight:bold; color:#4a148c; font-size:15px;">Global Pi Realty</span>
     <select id="lang-select" onchange="changeLanguage()">
       <option value="ar">العربية (AR)</option>
       <option value="en">English (EN)</option>
       <option value="fr">Français (FR)</option>
+      <option value="es">Español (ES)</option>
+      <option value="de">Deutsch (DE)</option>
+      <option value="it">Italiano (IT)</option>
+      <option value="tr">Türkçe (TR)</option>
+      <option value="ru">Русский (RU)</option>
     </select>
   </div>
 
-  <!-- الهيدر -->
   <div class="header">
     <h2 id="t-title">منصة التسويق العقاري العالمي على Pi</h2>
-    <p id="t-subtitle" style="margin:0; font-size:13px; opacity:0.95;">عقارات دولية موثقة • الدفع بالـ Pi أو الدولار • حماية كاملة عبر الوسيط</p>
+    <p id="t-subtitle" style="margin:0; font-size:13px; opacity:0.95;">عقارات دولية موثقة • خرائط دقيقة • ترجمة فورية • الدفع بالـ Pi أو الدولار</p>
     <div class="header-actions">
       <button class="btn-white" id="t-login-btn" onclick="loginWithPi()">تسجيل الدخول بـ Pi</button>
-      <button class="btn-gold" id="t-add-btn" onclick="openModal('add-modal')">➕ إضافة عقار جديد</button>
+      <button class="btn-gold" id="t-add-btn" onclick="openModal('add-modal')">+ إضافة عقار جديد</button>
+      <button class="btn-teal" id="t-trans-btn" onclick="openModal('translate-modal')">الترجمة لي وللغير</button>
     </div>
   </div>
 
-  <!-- شريط فلترة الدول بالأيقونات -->
   <div class="countries-bar" id="countries-bar">
-    <div class="country-chip active" onclick="filterCountry('ALL', this)">🌐 الكل</div>
-    <div class="country-chip" onclick="filterCountry('EG', this)">🇪🇬 مصر</div>
-    <div class="country-chip" onclick="filterCountry('AE', this)">🇦🇪 الإمارات</div>
-    <div class="country-chip" onclick="filterCountry('SA', this)">🇸🇦 السعودية</div>
-    <div class="country-chip" onclick="filterCountry('TR', this)">🇹🇷 تركيا</div>
-    <div class="country-chip" onclick="filterCountry('ES', this)">🇪🇸 إسبانيا</div>
+    <div class="country-chip active" onclick="filterCountry('ALL', this)">الكل</div>
+    <div class="country-chip" onclick="filterCountry('EG', this)">مصر EG</div>
+    <div class="country-chip" onclick="filterCountry('AE', this)">الإمارات AE</div>
+    <div class="country-chip" onclick="filterCountry('SA', this)">السعودية SA</div>
+    <div class="country-chip" onclick="filterCountry('QA', this)">قطر QA</div>
+    <div class="country-chip" onclick="filterCountry('KW', this)">الكويت KW</div>
+    <div class="country-chip" onclick="filterCountry('BH', this)">البحرين BH</div>
+    <div class="country-chip" onclick="filterCountry('JO', this)">الأردن JO</div>
+    <div class="country-chip" onclick="filterCountry('MA', this)">المغرب MA</div>
+    <div class="country-chip" onclick="filterCountry('TR', this)">تركيا TR</div>
+    <div class="country-chip" onclick="filterCountry('ES', this)">إسبانيا ES</div>
+    <div class="country-chip" onclick="filterCountry('IT', this)">إيطاليا IT</div>
+    <div class="country-chip" onclick="filterCountry('DE', this)">ألمانيا DE</div>
+    <div class="country-chip" onclick="filterCountry('GB', this)">بريطانيا GB</div>
+    <div class="country-chip" onclick="filterCountry('US', this)">أمريكا US</div>
   </div>
 
-  <!-- قائمة العقارات -->
   <div id="properties-list"></div>
 
-  <!-- الفوتر: الشروط والخصوصية -->
   <div class="footer">
     <p style="margin:0 0 8px;">Pi Network Hackathon Ready • Verified Global Brokerage</p>
     <a onclick="openModal('terms-modal')" id="t-terms-link">شروط الاستخدام</a> |
     <a onclick="openModal('privacy-modal')" id="t-privacy-link">سياسة الخصوصية</a>
   </div>
 
-  <!-- نافذة إضافة عقار جديد -->
+  <!-- نافذة إضافة عقار جديد + الخريطة -->
   <div class="modal" id="add-modal">
     <div class="modal-content">
-      <h3 style="margin-top:0; color:#4a148c;" id="t-modal-add-title">➕ إضافة عقار جديد للمنصة</h3>
-      
+      <h3 style="margin-top:0; color:#4a148c;">+ إضافة عقار جديد للمنصة</h3>
+
       <div class="form-group">
-        <label id="t-lbl-country">الدولة</label>
+        <label>الدولة</label>
         <select id="p-country">
-          <option value="EG">🇪🇬 مصر (Egypt)</option>
-          <option value="AE">🇦🇪 الإمارات (UAE)</option>
-          <option value="SA">🇸🇦 السعودية (Saudi Arabia)</option>
-          <option value="TR">🇹🇷 تركيا (Turkey)</option>
-          <option value="ES">🇪🇸 إسبانيا (Spain)</option>
+          <option value="EG">مصر EG</option>
+          <option value="AE">الإمارات AE</option>
+          <option value="SA">السعودية SA</option>
+          <option value="QA">قطر QA</option>
+          <option value="KW">الكويت KW</option>
+          <option value="BH">البحرين BH</option>
+          <option value="JO">الأردن JO</option>
+          <option value="MA">المغرب MA</option>
+          <option value="TR">تركيا TR</option>
+          <option value="ES">إسبانيا ES</option>
+          <option value="IT">إيطاليا IT</option>
+          <option value="DE">ألمانيا DE</option>
+          <option value="GB">بريطانيا GB</option>
+          <option value="US">أمريكا US</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label id="t-lbl-title">عنوان العقار</label>
+        <label>عنوان العقار</label>
         <input type="text" id="p-title" placeholder="مثال: شقة فاخرة مطلة على البحر" />
       </div>
 
       <div class="form-group">
-        <label id="t-lbl-desc">المواصفات والمساحة</label>
+        <label>الموقع على الخريطة (المدينة / الحي أو الإحداثيات)</label>
+        <div class="row-2">
+          <input type="text" id="p-location" placeholder="مثال: مرسى مطروح - الكورنيش" />
+          <button type="button" class="btn-teal" style="flex:0 0 auto;" onclick="detectGPS()">تحديد موقعي</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>المواصفات والمساحة</label>
         <input type="text" id="p-desc" placeholder="مثال: 150 م² - تشطيب كامل - قريبة من الخدمات" />
       </div>
 
       <div class="row-2">
         <div class="form-group">
-          <label id="t-lbl-price">السعر</label>
+          <label>السعر</label>
           <input type="number" id="p-price" placeholder="50000" />
         </div>
         <div class="form-group">
-          <label id="t-lbl-curr">عملة العرض</label>
+          <label>عملة العرض</label>
           <select id="p-currency">
-            <option value="PI">عملة Pi (π)</option>
-            <option value="USD">دولار أمريكي ($)</option>
+            <option value="PI">عملة Pi</option>
+            <option value="USD">دولار أمريكي USD</option>
           </select>
         </div>
       </div>
 
       <div class="form-group">
-        <label id="t-lbl-comm">نسبة عمولة الوسيط (%)</label>
+        <label>نسبة عمولة الوسيط %</label>
         <input type="number" id="p-comm" value="2.5" step="0.5" />
       </div>
 
       <div class="form-group">
-        <label id="t-lbl-img">صورة العقار (إرفاق من الجهاز)</label>
+        <label>صورة العقار (إرفاق من الجهاز)</label>
         <input type="file" id="p-image" accept="image/*" />
       </div>
 
       <div class="row-2" style="margin-top:16px;">
-        <button class="btn-primary" onclick="addNewProperty()" id="t-btn-save">نشر العقار</button>
-        <button class="btn-white" style="border:1px solid #ccc;" onclick="closeModal('add-modal')" id="t-btn-cancel">إلغاء</button>
+        <button class="btn-primary" onclick="addNewProperty()">نشر العقار</button>
+        <button class="btn-white" style="border:1px solid #ccc;" onclick="closeModal('add-modal')">إلغاء</button>
       </div>
+    </div>
+  </div>
+
+  <!-- نافذة الترجمة لي وللغير -->
+  <div class="modal" id="translate-modal">
+    <div class="modal-content">
+      <h3 style="margin-top:0; color:#00897b;">الترجمة الفورية (لك وللغير)</h3>
+      <p style="font-size:13px; color:#555; margin-top:0;">اكتب رسالتك أو الصق رسالة العميل/المالك لترجمتها فوراً بينك وبين الطرف الآخر.</p>
+
+      <div class="form-group">
+        <label>النص المراد ترجمته</label>
+        <textarea id="tr-text" rows="3" placeholder="اكتب هنا بالعربية أو بأي لغة أخرى..."></textarea>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>من لغة</label>
+          <select id="tr-from">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="it">Italiano</option>
+            <option value="tr">Türkçe</option>
+            <option value="ru">Русский</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>إلى لغة</label>
+          <select id="tr-to">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="it">Italiano</option>
+            <option value="tr">Türkçe</option>
+            <option value="ru">Русский</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <button class="btn-teal" onclick="runTranslation()">ترجمة فورية</button>
+        <button class="btn-white" style="border:1px solid #ccc;" onclick="openGoogleTranslate()">فتح في Google Translate</button>
+      </div>
+
+      <div class="result-box" id="tr-output">ستظهر الترجمة هنا...</div>
+
+      <button class="btn-primary" style="margin-top:14px;" onclick="closeModal('translate-modal')">إغلاق</button>
     </div>
   </div>
 
   <!-- نافذة شروط الاستخدام -->
   <div class="modal" id="terms-modal">
     <div class="modal-content">
-      <h3 style="color:#4a148c; margin-top:0;">📜 شروط الاستخدام (Terms of Service)</h3>
+      <h3 style="color:#4a148c; margin-top:0;">شروط الاستخدام Terms of Service</h3>
       <p style="font-size:13.5px; line-height:1.6;">
-        1. تعمل منصة <strong>Global Pi Realty</strong> كوسيط عقاري دولي معتمد لربط المشترين بالملاك الحقيقيين.<br>
+        1. تعمل منصة Global Pi Realty كوسيط عقاري دولي معتمد لربط المشترين بالملاك الحقيقيين.<br>
         2. جميع بيانات الملاك وعقود الملكية تخضع للمراجعة، ويتم الكشف عنها حصرياً عبر الوسيط لضمان جدية التعامل وحفظ الحقوق.<br>
-        3. يستحق الوسيط نسبة العمولة المعلنة بوضوح على كل عقار (تُدفع بعملة Pi أو ما يعادلها) عند إتمام الصفقة بنجاح.<br>
+        3. يستحق الوسيط نسبة العمولة المعلنة بوضوح على كل عقار تُدفع بعملة Pi أو ما يعادلها عند إتمام الصفقة بنجاح.<br>
         4. رسوم طلب ملف المالك عبر شبكة Pi تُخصم بالكامل من إجمالي عمولة الوساطة عند التعاقد.
       </p>
-      <button class="btn-primary" onclick="closeModal('terms-modal')">موافق / Close</button>
+      <button class="btn-primary" onclick="closeModal('terms-modal')">موافق</button>
     </div>
   </div>
 
   <!-- نافذة سياسة الخصوصية -->
   <div class="modal" id="privacy-modal">
     <div class="modal-content">
-      <h3 style="color:#4a148c; margin-top:0;">🔒 سياسة الخصوصية (Privacy Policy)</h3>
+      <h3 style="color:#4a148c; margin-top:0;">سياسة الخصوصية Privacy Policy</h3>
       <p style="font-size:13.5px; line-height:1.6;">
-        1. نحترم خصوصيتك بالكامل؛ يستخدم التطبيق مصادقة <strong>Pi Network SDK</strong> الرسمية للتحقق من اسم المستخدم فقط دون الوصول لأي مفاتيح سرية أو محافظ.<br>
+        1. نحترم خصوصيتك بالكامل؛ يستخدم التطبيق مصادقة Pi Network SDK الرسمية للتحقق من اسم المستخدم فقط دون الوصول لأي مفاتيح سرية أو محافظ.<br>
         2. بيانات الاتصال الخاصة بالملاك والمشترين محمية ولا تُشارك مع أي طرف ثالث خارج نطاق إتمام الصفقة العقارية.<br>
         3. تتم جميع معاملات الدفع داخل التطبيق عبر بوابة Pi الرسمية المشفرة.
       </p>
-      <button class="btn-primary" onclick="closeModal('privacy-modal')">فهمت / Close</button>
+      <button class="btn-primary" onclick="closeModal('privacy-modal')">فهمت</button>
     </div>
   </div>
 
@@ -181,19 +259,20 @@
     let selectedCountryFilter = "ALL";
 
     const countryNames = {
-      EG: { ar: "🇪🇬 مصر", en: "🇪🇬 Egypt", fr: "🇪🇬 Égypte" },
-      AE: { ar: "🇦🇪 الإمارات", en: "🇦🇪 UAE", fr: "🇦🇪 Émirats" },
-      SA: { ar: "🇸🇦 السعودية", en: "🇸🇦 Saudi Arabia", fr: "🇸🇦 Arabie Saoudite" },
-      TR: { ar: "🇹🇷 تركيا", en: "🇹🇷 Turkey", fr: "🇹🇷 Turquie" },
-      ES: { ar: "🇪🇸 إسبانيا", en: "🇪🇸 Spain", fr: "🇪🇸 Espagne" }
+      EG: "مصر EG", AE: "الإمارات AE", SA: "السعودية SA", QA: "قطر QA",
+      KW: "الكويت KW", BH: "البحرين BH", JO: "الأردن JO", MA: "المغرب MA",
+      TR: "تركيا TR", ES: "إسبانيا ES", IT: "إيطاليا IT", DE: "ألمانيا DE",
+      GB: "بريطانيا GB", US: "أمريكا US"
     };
 
-    // عقارات افتراضية للعرض في الهاكاثون
+    const rtlLangs = ["ar"];
+
     let properties = [
       {
         id: 1,
         country: "EG",
         title: "شقة فاخرة مطلة على البحر المتوسط - مرسى مطروح",
+        location: "مرسى مطروح، مصر",
         desc: "المساحة: 140 م² • تشطيب سوبر لوكس • جاهزة للاستلام",
         price: 1200,
         currency: "PI",
@@ -204,6 +283,7 @@
         id: 2,
         country: "AE",
         title: "استوديو استثماري حديث في دبي",
+        location: "دبي مارينا، الإمارات",
         desc: "المساحة: 65 م² • عائد إيجاري سنوي مرتفع • تملك حر",
         price: 120000,
         currency: "USD",
@@ -214,6 +294,7 @@
         id: 3,
         country: "TR",
         title: "فيلا بإطلالة بحرية في أنطاليا",
+        location: "كونيالتي، أنطاليا، تركيا",
         desc: "المساحة: 280 م² • حديقة خاصة ومسبح • مناسبة للإقامة",
         price: 4500,
         currency: "PI",
@@ -232,32 +313,36 @@
 
       filtered.forEach(p => {
         const commAmount = ((p.price * p.commissionPercent) / 100).toLocaleString();
-        const currSymbol = p.currency === "PI" ? "Pi (π)" : "USD ($)";
-        const cLabel = countryNames[p.country][currentLang];
+        const currSymbol = p.currency === "PI" ? "Pi" : "USD";
+        const cLabel = countryNames[p.country] || p.country;
+        const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.location || p.title);
 
         const card = document.createElement("div");
         card.className = "card";
-        card.innerHTML = `
-          <img src="${p.image}" class="card-img" alt="Property" />
-          <div class="card-body">
-            <div class="badges">
-              <span class="badge-country">${cLabel}</span>
-              <span class="badge-comm">💰 عمولة الوسيط: ${p.commissionPercent}% (${commAmount} ${currSymbol})</span>
-            </div>
-            <h3 style="margin:6px 0;">${p.title}</h3>
-            <p style="color:#555; font-size:13.5px; margin:4px 0 10px;">${p.desc}</p>
-            <div class="price-box">
-              <p class="main-price">السعر: ${Number(p.price).toLocaleString()} ${currSymbol}</p>
-              <p class="sub-price">ربح الوسيط المعلن عند البيع: <strong>${commAmount} ${currSymbol}</strong> (${p.commissionPercent}%)</p>
-            </div>
-            <div class="owner-lock">
-              🔒 <strong>بيانات المالك:</strong> محمية ومؤكدة. يتم التواصل المباشر وتسليم الأوراق حصرياً من خلال الوسيط المعتمد لضمان حقوق البيع.
-            </div>
-            <button class="btn-primary" onclick="requestBrokerAccess('${p.title}', ${p.price}, '${p.currency}', ${p.commissionPercent})">
-              طلب بيانات المالك والتعاقد عبر الوسيط (1 Pi)
-            </button>
-          </div>
-        `;
+        card.innerHTML =
+          '<img src="' + p.image + '" class="card-img" alt="Property" />' +
+          '<div class="card-body">' +
+            '<div class="badges">' +
+              '<span class="badge-country">' + cLabel + '</span>' +
+              '<span class="badge-comm">عمولة الوسيط: ' + p.commissionPercent + '% (' + commAmount + ' ' + currSymbol + ')</span>' +
+            '</div>' +
+            '<h3 style="margin:6px 0;">' + p.title + '</h3>' +
+            '<p style="color:#555; font-size:13.5px; margin:4px 0 10px;">' + p.desc + '</p>' +
+            '<div class="map-box">' +
+              '<span>الموقع: <strong>' + (p.location || cLabel) + '</strong></span>' +
+              '<a class="map-link" href="' + mapUrl + '" target="_blank" rel="noopener">فتح الخريطة</a>' +
+            '</div>' +
+            '<div class="price-box">' +
+              '<p class="main-price">السعر: ' + Number(p.price).toLocaleString() + ' ' + currSymbol + '</p>' +
+              '<p class="sub-price">ربح الوسيط المعلن عند البيع: <strong>' + commAmount + ' ' + currSymbol + '</strong> (' + p.commissionPercent + '%)</p>' +
+            '</div>' +
+            '<div class="owner-lock">' +
+              '<strong>بيانات المالك:</strong> محمية ومؤكدة. يتم التواصل المباشر وتسليم الأوراق حصرياً من خلال الوسيط المعتمد لضمان حقوق البيع.' +
+            '</div>' +
+            '<button class="btn-primary" onclick="requestBrokerAccess(\'' + p.title.replace(/'/g, "") + '\', ' + p.price + ', \'' + p.currency + '\', ' + p.commissionPercent + ')">' +
+              'طلب بيانات المالك والتعاقد عبر الوسيط 1 Pi' +
+            '</button>' +
+          '</div>';
         container.appendChild(card);
       });
     }
@@ -269,9 +354,27 @@
       renderProperties();
     }
 
+    function detectGPS() {
+      if (!navigator.geolocation) {
+        alert("المتصفح لا يدعم تحديد الموقع تلقائياً.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lng = pos.coords.longitude.toFixed(5);
+          document.getElementById("p-location").value = lat + ", " + lng;
+        },
+        function() {
+          alert("تعذر الوصول للموقع؛ يمكنك كتابة اسم المنطقة يدوياً.");
+        }
+      );
+    }
+
     function addNewProperty() {
       const country = document.getElementById("p-country").value;
       const title = document.getElementById("p-title").value.trim();
+      const location = document.getElementById("p-location").value.trim();
       const desc = document.getElementById("p-desc").value.trim();
       const price = parseFloat(document.getElementById("p-price").value);
       const currency = document.getElementById("p-currency").value;
@@ -288,19 +391,20 @@
       if (fileInput.files && fileInput.files[0]) {
         const reader = new FileReader();
         reader.onload = function(e) {
-          saveAndRender(country, title, desc, price, currency, comm, e.target.result);
+          saveAndRender(country, title, location, desc, price, currency, comm, e.target.result);
         };
         reader.readAsDataURL(fileInput.files[0]);
       } else {
-        saveAndRender(country, title, desc, price, currency, comm, defaultImg);
+        saveAndRender(country, title, location, desc, price, currency, comm, defaultImg);
       }
     }
 
-    function saveAndRender(country, title, desc, price, currency, commissionPercent, image) {
+    function saveAndRender(country, title, location, desc, price, currency, commissionPercent, image) {
       properties.unshift({
         id: Date.now(),
         country,
         title,
+        location: location || countryNames[country],
         desc: desc || "عقار موثق متاح للاستثمار الدولي",
         price,
         currency,
@@ -309,6 +413,7 @@
       });
       closeModal("add-modal");
       document.getElementById("p-title").value = "";
+      document.getElementById("p-location").value = "";
       document.getElementById("p-desc").value = "";
       document.getElementById("p-price").value = "";
       document.getElementById("p-image").value = "";
@@ -316,43 +421,61 @@
       alert("تم نشر العقار بنجاح!");
     }
 
+    async function runTranslation() {
+      const text = document.getElementById("tr-text").value.trim();
+      const fromLang = document.getElementById("tr-from").value;
+      const toLang = document.getElementById("tr-to").value;
+      const out = document.getElementById("tr-output");
+
+      if (!text) {
+        out.innerText = "من فضلك اكتب نصاً أولاً.";
+        return;
+      }
+
+      out.innerText = "جاري الترجمة...";
+      try {
+        const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=" + fromLang + "|" + toLang;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.responseData && data.responseData.translatedText) {
+          out.innerText = data.responseData.translatedText;
+        } else {
+          out.innerText = "تعذر إتمام الترجمة الفورية الآن، يمكنك استخدام زر فتح في Google Translate.";
+        }
+      } catch (e) {
+        out.innerText = "تعذر الاتصال بخدمة الترجمة؛ اضغط فتح في Google Translate للترجمة المباشرة.";
+      }
+    }
+
+    function openGoogleTranslate() {
+      const text = document.getElementById("tr-text").value.trim();
+      const fromLang = document.getElementById("tr-from").value;
+      const toLang = document.getElementById("tr-to").value;
+      const url = "https://translate.google.com/?sl=" + fromLang + "&tl=" + toLang + "&text=" + encodeURIComponent(text) + "&op=translate";
+      window.open(url, "_blank", "noopener");
+    }
+
     function openModal(id) { document.getElementById(id).style.display = "flex"; }
     function closeModal(id) { document.getElementById(id).style.display = "none"; }
 
     function changeLanguage() {
       currentLang = document.getElementById("lang-select").value;
-      document.getElementById("html-tag").setAttribute("dir", currentLang === "ar" ? "rtl" : "ltr");
+      const isRtl = rtlLangs.includes(currentLang);
+      document.getElementById("html-tag").setAttribute("dir", isRtl ? "rtl" : "ltr");
       document.getElementById("html-tag").setAttribute("lang", currentLang);
 
-      const ui = {
-        ar: {
-          title: "منصة التسويق العقاري العالمي على Pi",
-          sub: "عقارات دولية موثقة • الدفع بالـ Pi أو الدولار • حماية كاملة عبر الوسيط",
-          add: "➕ إضافة عقار جديد",
-          terms: "شروط الاستخدام",
-          priv: "سياسة الخصوصية"
-        },
-        en: {
-          title: "Global Pi Real Estate Marketplace",
-          sub: "Verified Global Properties • Pay in Pi or USD • Broker Protected",
-          add: "➕ Add New Property",
-          terms: "Terms of Service",
-          priv: "Privacy Policy"
-        },
-        fr: {
-          title: "Plateforme Immobilière Mondiale Pi",
-          sub: "Propriétés Vérifiées • Paiement en Pi ou USD • Protégé par Courtier",
-          add: "➕ Ajouter un Bien",
-          terms: "Conditions d'Utilisation",
-          priv: "Politique de Confidentialité"
-        }
-      }[currentLang];
+      const titles = {
+        ar: "منصة التسويق العقاري العالمي على Pi",
+        en: "Global Pi Real Estate Marketplace",
+        fr: "Plateforme Immobilière Mondiale Pi",
+        es: "Mercado Inmobiliario Global Pi",
+        de: "Globaler Pi Immobilienmarkt",
+        it: "Mercato Immobiliare Globale Pi",
+        tr: "Global Pi Gayrimenkul Platformu",
+        ru: "Глобальная платформа недвижимости Pi"
+      };
 
-      document.getElementById("t-title").innerText = ui.title;
-      document.getElementById("t-subtitle").innerText = ui.sub;
-      document.getElementById("t-add-btn").innerText = ui.add;
-      document.getElementById("t-terms-link").innerText = ui.terms;
-      document.getElementById("t-privacy-link").innerText = ui.priv;
+      document.getElementById("t-title").innerText = titles[currentLang] || titles.en;
       renderProperties();
     }
 
@@ -394,7 +517,6 @@
 
     function onIncompletePaymentFound(payment) { console.log(payment); }
 
-    // تشغيل العرض الأولي
     renderProperties();
   </script>
 </body>
