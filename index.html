@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عقارات Pi - تسويق عقاري</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 20px; background: #f4f6f9; color: #222; }
+    .card { background: #fff; border-radius: 10px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .price { color: #6a1b9a; font-weight: bold; }
+    button { background: #6a1b9a; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>منصة التسويق العقاري على Pi</h2>
+  <p id="user-status">جاري التحقق من حساب Pi...</p>
+  <button onclick="loginWithPi()">تسجيل الدخول عبر Pi</button>
+  <hr />
+
+  <div class="card">
+    <h3>شقة سكنية مطلة على البحر</h3>
+    <p>المساحة: 140 م² — تشطيب كامل وقريبة من الخدمات</p>
+    <p class="price">السعر: 250 Pi</p>
+  </div>
+
+  <div class="card">
+    <h3>أرض سكنية مميزة</h3>
+    <p>المساحة: 600 م² — واجهة واسعة على طريق رئيسي</p>
+    <p class="price">السعر: 800 Pi</p>
+  </div>
+
+  <script>
+    Pi.init({ version: "2.0", sandbox: true });
+
+    async function loginWithPi() {
+      try {
+        const scopes = ["username", "payments"];
+        const authResult = await Pi.authenticate(scopes, onIncompletePaymentFound);
+        document.getElementById("user-status").innerText =
+          "أهلاً بك يا " + authResult.user.username;
+      } catch (err) {
+        document.getElementById("user-status").innerText =
+          "افتح الصفحة داخل Pi Browser لتسجيل الدخول";
+      }
+    }
+
+    function onIncompletePaymentFound(payment) {
+      console.log("عملية دفع غير مكتملة:", payment);
+    }
+  </script>
+</body>
+</html>
