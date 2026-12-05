@@ -3,50 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عقارات Pi - تسويق عقاري</title>
+  <title>عقارات Pi - وساطة عقارية عادلة</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
-    body { font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 20px; background: #f4f6f9; color: #222; }
-    .card { background: #fff; border-radius: 10px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    .price { color: #6a1b9a; font-weight: bold; }
-    button { background: #6a1b9a; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+    body { font-family: Tahoma, Arial, sans-serif; margin: 0; padding: 16px; background: #f4f6f9; color: #222; }
+    .header { background: #6a1b9a; color: #fff; padding: 16px; border-radius: 12px; margin-bottom: 16px; }
+    .header h2 { margin: 0 0 6px; font-size: 20px; }
+    .badge { display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .price { color: #6a1b9a; font-weight: bold; font-size: 16px; margin: 8px 0 4px; }
+    .commission { color: #555; font-size: 13px; margin-bottom: 12px; }
+    button { background: #6a1b9a; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; width: 100%; }
+    .btn-light { background: #fff; color: #6a1b9a; font-weight: bold; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <h2>منصة التسويق العقاري على Pi</h2>
-  <p id="user-status">جاري التحقق من حساب Pi...</p>
-  <button onclick="loginWithPi()">تسجيل الدخول عبر Pi</button>
-  <hr />
 
-  <div class="card">
-    <h3>شقة سكنية مطلة على البحر</h3>
-    <p>المساحة: 140 م² — تشطيب كامل وقريبة من الخدمات</p>
-    <p class="price">السعر: 250 Pi</p>
+  <div class="header">
+    <h2>منصة الوساطة العقارية على Pi</h2>
+    <p id="user-status" style="margin:0; font-size:14px;">تسعير عادل وشفاف • عمولة وساطة 2% فقط</p>
+    <button class="btn-light" onclick="loginWithPi()">تسجيل الدخول بحساب Pi</button>
   </div>
 
   <div class="card">
+    <span class="badge">تقييم سعر عادل</span>
+    <h3>شقة سكنية مطلة على البحر</h3>
+    <p>المساحة: 140 م² — تشطيب كامل وقريبة من الخدمات</p>
+    <p class="price">السعر المباشر من المالك: 1,500,000 ج.م</p>
+    <p class="commission">عمولة الوسيط: 2% فقط عند التعاقد • رسوم جدية المعاينة: 1 Pi (تُخصم من العمولة)</p>
+    <button onclick="requestViewing('شقة سكنية مطلة على البحر')">طلب معاينة العقار (1 Pi)</button>
+  </div>
+
+  <div class="card">
+    <span class="badge">تقييم سعر عادل</span>
     <h3>أرض سكنية مميزة</h3>
     <p>المساحة: 600 م² — واجهة واسعة على طريق رئيسي</p>
-    <p class="price">السعر: 800 Pi</p>
+    <p class="price">السعر المباشر من المالك: 2,400,000 ج.م</p>
+    <p class="commission">عمولة الوسيط: 2% فقط عند التعاقد • رسوم جدية المعاينة: 1 Pi (تُخصم من العمولة)</p>
+    <button onclick="requestViewing('أرض سكنية مميزة')">طلب معاينة العقار (1 Pi)</button>
   </div>
 
   <script>
     Pi.init({ version: "2.0", sandbox: true });
+    let currentUser = null;
 
     async function loginWithPi() {
       try {
         const scopes = ["username", "payments"];
         const authResult = await Pi.authenticate(scopes, onIncompletePaymentFound);
-        document.getElementById("user-status").innerText =
-          "أهلاً بك يا " + authResult.user.username;
+        currentUser = authResult.user.username;
+        document.getElementById("user-status").innerText = "أهلاً بك يا " + currentUser;
       } catch (err) {
-        document.getElementById("user-status").innerText =
-          "افتح الصفحة داخل Pi Browser لتسجيل الدخول";
+        alert("يرجى فتح التطبيق من داخل متصفح Pi Browser لتسجيل الدخول.");
       }
     }
 
+    function requestViewing(propertyName) {
+      if (!currentUser) {
+        alert("من فضلك سجل الدخول بحساب Pi أولاً لطلب المعاينة.");
+        return;
+      }
+      alert("تم تسجيل طلب معاينة (" + propertyName + ") باسم " + currentUser + ". سيتواصل معك الوسيط لتأكيد الموعد.");
+    }
+
     function onIncompletePaymentFound(payment) {
-      console.log("عملية دفع غير مكتملة:", payment);
+      console.log("عملية غير مكتملة:", payment);
     }
   </script>
 </body>
